@@ -1,5 +1,8 @@
 # wek
 ```
+deno install -g --allow-read --allow-write https://gnlow.dev/wek
+```
+```
 wek — bidirectional markdown packer
 
 usage:
