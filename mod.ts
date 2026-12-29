@@ -373,4 +373,4 @@ async () => {
   Deno.exit(1);
 };
 
-if (import.meta.main) await main();
+await main();
