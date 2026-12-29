@@ -3,6 +3,11 @@
 deno install -g --allow-read --allow-write https://gnlow.dev/wek
 ```
 ```
+I'm using markdown packer tool `wek`.
+Keep the style between and including `wek start` ... `wek end`.
+Then the tool can automatically update the file.
+```
+```
 wek — bidirectional markdown packer
 
 usage:
