@@ -61,7 +61,7 @@ usage:
 
 examples:
   wek pack .
-  wek pack src -o repo.md
-  wek unpack repo.md -o restored
-  cat repo.md | wek unpack -o restored
+  wek pack src -o .wek
+  wek unpack .wek -o restored
+  cat .wek | wek unpack -o restored
 ```
