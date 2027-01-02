@@ -2,7 +2,7 @@
 ```
 deno install -g --allow-read --allow-write https://gnlow.dev/wek
 ```
-```
+````
 I'm using markdown packer tool `wek`.
 Put codeblocks with filename exact same style as below.
 The tool will read codes between the start/end marker.
@@ -51,17 +51,29 @@ hello("world")
 
 Then the tool can automatically update the file.
 Changed files can be sent in whole mode or patch mode.
-```
+````
 ```
 wek — bidirectional markdown packer
 
 usage:
+  wek                         show this help
   wek pack [dir] [--include <glob>]... [--exclude <glob>]... [--out <file>]
   wek unpack [file] [--out <dir>] [--force]
 
+shorthand (no subcommand):
+  wek > .wek                  stdout redirected -> pack "."
+  cat .wek | wek              stdin piped       -> unpack into "."
+  wek                         both terminals    -> this help
+  cat .wek | wek > x          both redirected   -> refused
+
+Each file block is either whole mode (full content) or patch mode
+(aider-style search/replace blocks). Mixing is refused.
+
 examples:
+  wek > .wek
   wek pack .
   wek pack src -o .wek
+  cat .wek | wek
+  cat .wek | wek -f
   wek unpack .wek -o restored
-  cat .wek | wek unpack -o restored
 ```
