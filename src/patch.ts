@@ -13,6 +13,15 @@ const SEARCH_MARK = "<<<<<<< SEARCH";
 const SEP_MARK = "=======";
 const REPLACE_MARK = ">>>>>>> REPLACE";
 
+const nearSearch = (t: string) =>
+  /^<{3,}\s*SEARCH/i.test(t) || /^<{3,}$/.test(t);
+
+const nearSep = (t: string) =>
+  /^={2,}$/.test(t);
+
+const nearReplace = (t: string) =>
+  /^>{3,}\s*REPLACE/i.test(t) || /^>{3,}$/.test(t);
+
 const indent =
 (s: string) =>
   s.split("\n").map((l) => "  " + l).join("\n");
@@ -25,32 +34,60 @@ export const parseFileContent =
   let sawBlock = false;
   let i = 0;
   while (i < lines.length) {
-    if (lines[i].trim() === SEARCH_MARK) {
+    const t = lines[i].trim();
+    if (t === SEARCH_MARK) {
       sawBlock = true;
       i += 1;
       const searchLines: string[] = [];
-      while (i < lines.length && lines[i].trim() !== SEP_MARK) {
+      let closedSep = false;
+      while (i < lines.length) {
+        const st = lines[i].trim();
+        if (st === SEP_MARK) {
+          closedSep = true;
+          i += 1;
+          break;
+        }
+        if (nearSep(st)) {
+          throw new WekError(
+            `malformed separator (expected exactly "${SEP_MARK}"): ${st}`,
+          );
+        }
         searchLines.push(lines[i]);
         i += 1;
       }
-      if (i >= lines.length) {
+      if (!closedSep) {
         throw new WekError(`unterminated SEARCH block (missing ${SEP_MARK})`);
       }
-      i += 1;
       const replaceLines: string[] = [];
-      while (i < lines.length && lines[i].trim() !== REPLACE_MARK) {
+      let closedReplace = false;
+      while (i < lines.length) {
+        const rt = lines[i].trim();
+        if (rt === REPLACE_MARK) {
+          closedReplace = true;
+          i += 1;
+          break;
+        }
+        if (nearReplace(rt)) {
+          throw new WekError(
+            `malformed REPLACE marker (expected exactly "${REPLACE_MARK}"): ${rt}`,
+          );
+        }
         replaceLines.push(lines[i]);
         i += 1;
       }
-      if (i >= lines.length) {
+      if (!closedReplace) {
         throw new WekError(`unterminated REPLACE block (missing ${REPLACE_MARK})`);
       }
-      i += 1;
       blocks.push({
         search: searchLines.join("\n"),
         replace: replaceLines.join("\n"),
       });
     } else {
+      if (nearSearch(t)) {
+        throw new WekError(
+          `malformed SEARCH marker (expected exactly "${SEARCH_MARK}"): ${t}`,
+        );
+      }
       outside.push(lines[i]);
       i += 1;
     }

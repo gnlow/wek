@@ -49,6 +49,79 @@ Deno.test("parseFileContent: rejects unterminated REPLACE", () => {
   );
 });
 
+Deno.test("parseFileContent: rejects 8 '<' SEARCH marker", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<<< SEARCH\na\n=======\nb\n>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects 6 '<' SEARCH marker", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<< SEARCH\na\n=======\nb\n>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects SEARCH marker without space", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<<SEARCH\na\n=======\nb\n>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects bare '<' run marker", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<<\na\n=======\nb\n>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects malformed separator", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<< SEARCH\na\n========\nb\n>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects 6 '=' separator", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<< SEARCH\na\n======\nb\n>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects malformed REPLACE marker", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<< SEARCH\na\n=======\nb\n>>>>>>>> REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: rejects REPLACE without space", () => {
+  assertThrows(
+    () => parseFileContent("<<<<<<< SEARCH\na\n=======\nb\n>>>>>>>REPLACE\n"),
+    WekError,
+  );
+});
+
+Deno.test("parseFileContent: '=' run inside replace content is allowed", () => {
+  const r = parseFileContent(
+    "<<<<<<< SEARCH\na\n=======\n====\nb\n>>>>>>> REPLACE\n",
+  );
+  assertEquals(r.mode, "patch");
+  if (r.mode === "patch") {
+    assertEquals(r.blocks, [{ search: "a", replace: "====\nb" }]);
+  }
+});
+
+Deno.test("parseFileContent: '<' line that is not marker-like stays whole", () => {
+  assertEquals(parseFileContent("<<< note\nfoo\n"), {
+    mode: "whole",
+    content: "<<< note\nfoo\n",
+  });
+});
+
 Deno.test("applyPatch: single replacement", () => {
   assertEquals(
     applyPatch("foo bar baz\n", [{ search: "bar", replace: "QUX" }]),
